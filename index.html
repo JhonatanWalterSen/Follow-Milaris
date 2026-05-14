@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Milean & Arisen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">M</div>
+      <div class="brand-text">
+        <span class="brand-name">Milean<em>&</em>Arisen</span>
+        <span class="brand-sub">Panel de Gestión</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-section="inventario">
+        <svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zm0 0V5a2 2 0 00-2-2H6a2 2 0 00-2 2v2"/><path d="M12 12v4m-2-2h4"/></svg>
+        Inventario
+      </button>
+      <button class="nav-item" data-section="ventas">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        Ventas
+      </button>
+      <button class="nav-item" data-section="devolucion">
+        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+        Devolución
+      </button>
+      <button class="nav-item" data-section="costos">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Costos
+        <span class="nav-arrow">›</span>
+      </button>
+      <div class="nav-sub" id="sub-costos">
+        <button class="nav-sub-item" data-section="ganancias">Ganancias</button>
+        <button class="nav-sub-item" data-section="gastos">Gastos</button>
+      </div>
+      <button class="nav-item" data-section="diseno">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Diseño de Cajas
+        <span class="nav-badge">Próximo</span>
+      </button>
+      <button class="nav-item" data-section="timeline">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Línea del Tiempo
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-config" id="btnConfig">⚙ Configuración API</button>
+      <div class="connection-status" id="connStatus">
+        <span class="status-dot"></span>
+        <span id="connLabel">Sin configurar</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main">
+    <header class="topbar">
+      <button class="burger" id="burger">☰</button>
+      <div class="topbar-title" id="topbarTitle">Inventario</div>
+      <div class="topbar-actions" id="topbarActions"></div>
+    </header>
+
+    <!-- SECTIONS -->
+    <div class="section active" id="sec-inventario">
+      <div class="page-header">
+        <h1>Inventario</h1>
+        <button class="btn-primary" id="btnNuevaCompra">+ Nueva Compra</button>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="searchInventario" placeholder="Buscar producto…" />
+      </div>
+      <div class="cards-grid" id="gridInventario"></div>
+    </div>
+
+    <div class="section" id="sec-ventas">
+      <div class="page-header">
+        <h1>Ventas</h1>
+        <button class="btn-primary" id="btnNuevaVenta">+ Nueva Venta</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="tablaVentas">
+          <thead><tr><th>Fecha</th><th>Cliente</th><th>Destino</th><th>Total</th><th>Estado</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section" id="sec-devolucion">
+      <div class="page-header"><h1>Devolución</h1></div>
+      <div class="search-bar">
+        <input type="text" id="searchDevolucion" placeholder="Buscar por cliente, destino, provincia o producto…"/>
+      </div>
+      <div id="listaDevolucion" class="cards-grid"></div>
+    </div>
+
+    <div class="section" id="sec-costos">
+      <div class="page-header"><h1>Costos</h1></div>
+      <p class="empty-msg">Selecciona <strong>Ganancias</strong> o <strong>Gastos</strong> en el menú lateral.</p>
+    </div>
+
+    <div class="section" id="sec-ganancias">
+      <div class="page-header">
+        <h1>Ganancias</h1>
+        <div class="periodo-tabs">
+          <button class="tab active" data-periodo="semana">Semana</button>
+          <button class="tab" data-periodo="mes">Mes</button>
+          <button class="tab" data-periodo="año">Año</button>
+        </div>
+      </div>
+      <div class="kpi-row" id="kpiGanancias"></div>
+      <div class="chart-grid">
+        <div class="chart-card">
+          <h3>Ventas por período</h3>
+          <canvas id="chartGanancias"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Destino de ventas</h3>
+          <canvas id="chartDestinos"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="sec-gastos">
+      <div class="page-header">
+        <h1>Gastos</h1>
+        <button class="btn-primary" id="btnNuevoGasto">+ Registrar Gasto</button>
+      </div>
+      <div class="periodo-tabs" style="margin-bottom:1.5rem">
+        <button class="tab active" data-periodo-gasto="semana">Semana</button>
+        <button class="tab" data-periodo-gasto="mes">Mes</button>
+        <button class="tab" data-periodo-gasto="2meses">2 Meses</button>
+        <button class="tab" data-periodo-gasto="3meses">3 Meses</button>
+        <button class="tab" data-periodo-gasto="año">Año</button>
+      </div>
+      <div class="kpi-row" id="kpiGastos"></div>
+      <div class="chart-grid">
+        <div class="chart-card">
+          <h3>Gastos por período</h3>
+          <canvas id="chartGastos"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Gastos por proveedor</h3>
+          <canvas id="chartProveedores"></canvas>
+        </div>
+      </div>
+      <div class="table-wrap" style="margin-top:1.5rem">
+        <table class="data-table" id="tablaGastos">
+          <thead><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th>Proveedor</th><th>Monto</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section" id="sec-diseno">
+      <div class="page-header"><h1>Diseño de Cajas</h1></div>
+      <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h2>En construcción</h2>
+        <p>Esta sección estará disponible en una próxima actualización.</p>
+      </div>
+    </div>
+
+    <div class="section" id="sec-timeline">
+      <div class="page-header"><h1>Línea del Tiempo del Negocio</h1></div>
+      <div class="chart-grid" style="margin-bottom:2rem">
+        <div class="chart-card chart-card--wide">
+          <h3>Ingresos vs Egresos</h3>
+          <canvas id="chartTimeline"></canvas>
+        </div>
+      </div>
+      <div id="timelineList"></div>
+    </div>
+  </main>
+
+  <!-- MODALES -->
+
+  <!-- Modal Nueva Compra -->
+  <div class="modal-overlay" id="modalCompra">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Registrar Compra</h2>
+        <button class="modal-close" data-close="modalCompra">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Fecha de compra</label>
+            <input type="date" id="cFecha"/>
+          </div>
+          <div class="form-group">
+            <label>Tienda / Proveedor</label>
+            <input type="text" id="cTienda" placeholder="Nombre de la tienda"/>
+          </div>
+          <div class="form-group">
+            <label>Nombre del vendedor</label>
+            <input type="text" id="cVendedor"/>
+          </div>
+          <div class="form-group">
+            <label>Lugar</label>
+            <select id="cLugarTipo">
+              <option value="Lima">Lima</option>
+              <option value="Provincia">Provincia</option>
+            </select>
+          </div>
+          <div class="form-group" id="cProvinciaWrap" style="display:none">
+            <label>Provincia</label>
+            <select id="cProvincia"></select>
+          </div>
+          <div class="form-group">
+            <label>Total pagado al proveedor (S/.)</label>
+            <input type="number" id="cTotal" min="0" step="0.01"/>
+          </div>
+        </div>
+
+        <div class="section-divider">Productos de esta compra</div>
+        <div id="productosCompra"></div>
+        <button class="btn-ghost" id="btnAddProducto">+ Agregar producto</button>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-close="modalCompra">Cancelar</button>
+        <button class="btn-primary" id="btnGuardarCompra">Guardar compra</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nueva Venta -->
+  <div class="modal-overlay" id="modalVenta">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Registrar Venta</h2>
+        <button class="modal-close" data-close="modalVenta">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Fecha</label>
+            <input type="date" id="vFecha"/>
+          </div>
+          <div class="form-group">
+            <label>Nombre del cliente</label>
+            <input type="text" id="vCliente"/>
+          </div>
+          <div class="form-group form-group--full">
+            <label>Destino</label>
+            <div class="radio-group">
+              <label class="radio-opt"><input type="radio" name="destino" value="Indrive"/> InDrive</label>
+              <label class="radio-opt"><input type="radio" name="destino" value="Tienda"/> Recoger en tienda</label>
+              <label class="radio-opt"><input type="radio" name="destino" value="Shalom"/> Shalom</label>
+            </div>
+          </div>
+          <div class="form-group form-group--full" id="vProvinciaWrap" style="display:none">
+            <label>Provincia (Shalom)</label>
+            <select id="vProvincia"></select>
+          </div>
+        </div>
+
+        <div class="section-divider">Productos vendidos</div>
+        <div id="productosVenta"></div>
+        <button class="btn-ghost" id="btnAddProdVenta">+ Agregar producto</button>
+      </div>
+      <div class="modal-footer">
+        <div class="venta-total">Total: <strong id="ventaTotalDisplay">S/. 0.00</strong></div>
+        <button class="btn-ghost" data-close="modalVenta">Cancelar</button>
+        <button class="btn-primary" id="btnGuardarVenta">Registrar venta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nuevo Gasto -->
+  <div class="modal-overlay" id="modalGasto">
+    <div class="modal modal--sm">
+      <div class="modal-header">
+        <h2>Registrar Gasto</h2>
+        <button class="modal-close" data-close="modalGasto">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Fecha</label>
+            <input type="date" id="gFecha"/>
+          </div>
+          <div class="form-group">
+            <label>Categoría</label>
+            <select id="gCategoria">
+              <option>Proveedor</option>
+              <option>Transporte</option>
+              <option>Encomienda</option>
+              <option>Material</option>
+              <option>Marketing</option>
+              <option>Servicios</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="form-group form-group--full">
+            <label>Descripción</label>
+            <input type="text" id="gDesc" placeholder="Ej: Pasaje taxi a La Victoria"/>
+          </div>
+          <div class="form-group">
+            <label>Proveedor / Origen</label>
+            <input type="text" id="gProveedor"/>
+          </div>
+          <div class="form-group">
+            <label>Monto (S/.)</label>
+            <input type="number" id="gMonto" min="0" step="0.01"/>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-close="modalGasto">Cancelar</button>
+        <button class="btn-primary" id="btnGuardarGasto">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Config API -->
+  <div class="modal-overlay" id="modalConfig">
+    <div class="modal modal--sm">
+      <div class="modal-header">
+        <h2>⚙ Configuración</h2>
+        <button class="modal-close" data-close="modalConfig">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>URL del Apps Script</label>
+          <input type="text" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec"/>
+          <small>Obtén esta URL al publicar tu Apps Script como Web App</small>
+        </div>
+        <div class="alert-info">
+          <strong>¿Cómo obtenerla?</strong><br>
+          1. Abre <a href="https://script.google.com" target="_blank">script.google.com</a><br>
+          2. Crea un proyecto nuevo y pega el código <code>apps-script.gs</code><br>
+          3. Implementar → Nueva implementación → App web<br>
+          4. Ejecutar como: <em>Yo</em> · Acceso: <em>Cualquiera</em><br>
+          5. Copia la URL aquí
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-close="modalConfig">Cancelar</button>
+        <button class="btn-primary" id="btnGuardarConfig">Guardar y conectar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmar Devolución -->
+  <div class="modal-overlay" id="modalDevConfirm">
+    <div class="modal modal--sm">
+      <div class="modal-header">
+        <h2>Confirmar Devolución</h2>
+        <button class="modal-close" data-close="modalDevConfirm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="devConfirmInfo" class="dev-info-box"></div>
+        <div class="form-group" style="margin-top:1rem">
+          <label>Motivo (opcional)</label>
+          <input type="text" id="devMotivo" placeholder="Ej: cliente canceló"/>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-close="modalDevConfirm">Cancelar</button>
+        <button class="btn-danger" id="btnConfirmarDev">Confirmar devolución</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="js/provincias.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
